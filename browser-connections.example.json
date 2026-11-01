@@ -1,0 +1,8 @@
+{
+  "userDataDir": "C:\\Users\\YOUR_NAME\\AppData\\Local\\Google\\Chrome\\User Data",
+  "accounts": {
+    "유튜브1": {"extensionToken": "PASTE_PROFILE_8_EXISTING_EXTENSION_TOKEN"},
+    "유튜브2": {"extensionToken": "PASTE_PROFILE_11_EXISTING_EXTENSION_TOKEN"},
+    "유튜브3": {"extensionToken": "PASTE_PROFILE_5_EXISTING_EXTENSION_TOKEN"}
+  }
+}

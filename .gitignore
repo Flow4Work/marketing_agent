@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+screenshots/
+.profiles/
+.asr-venv/
+.playwright-mcp/
+outputs/
+*.log
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+coverage/

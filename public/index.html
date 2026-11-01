@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>유튜브 댓글 관리</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="header-inner">
+    <h1 class="header-title">유튜브 댓글 관리</h1>
+    <div class="header-right">
+      <div class="header-metrics"><span>오늘 게시 <strong id="metricCompleted">0</strong><small>/ 10</small></span></div>
+      <button id="settingsOpen" class="header-btn" type="button">API 설정</button>
+    </div>
+  </div>
+</header>
+<main class="main" id="workspace">
+  <nav class="view-tabs" role="tablist" aria-label="화면 선택">
+    <button id="tabWorkflow" class="view-tab active" role="tab" type="button" aria-selected="true" aria-controls="workflowView">댓글 작업</button>
+    <button id="tabActivity" class="view-tab" role="tab" type="button" aria-selected="false" aria-controls="activity">완료</button>
+  </nav>
+  <div id="workflowView" role="tabpanel" aria-labelledby="tabWorkflow" class="three-column-layout workflow">
+    <section class="step-card panel discovery" aria-labelledby="headingDiscover">
+      <div class="panel-heading">
+        <div class="panel-heading-text"><span class="step-number">01</span><h2 id="headingDiscover">영상 찾기</h2></div>
+        <span class="sr-only" id="sourceStatus" role="status" aria-live="polite">검색 대기</span>
+      </div>
+      <div class="panel-body discovery-body">
+        <div class="search-region">
+          <label class="field-label" for="searchQuery">검색어</label>
+          <div class="search-field"><span class="search-icon" aria-hidden="true">⌕</span><input id="searchQuery" type="search" value="연애 고민" placeholder="연애, 이별, 재회"><button id="searchBtn" class="primary-small" type="button">검색</button></div>
+          <label class="rising-filter" title="최근 7일 · 조회수 1,000~5,000 · 게시 후 평균 150회/시간 이상"><input id="risingFilter" type="checkbox"><span>상승 조건 적용</span></label>
+
+        </div>
+        <div class="list-heading"><span id="resultsLabel">검색 결과 <b id="videoCount">0</b></span><label class="sort-control" for="sortOrder"><span class="sr-only">영상 정렬</span><select id="sortOrder" aria-label="영상 정렬"><option value="latest" selected>최신순</option><option value="comments">댓글 많은 순</option><option value="views">조회수 많은 순</option></select></label></div>
+        <div id="videoList" class="video-list" aria-live="polite"><div class="blank-state"><div class="loader"></div><b>영상을 불러오는 중</b></div></div>
+      </div>
+      <div class="panel-foot">
+        <label class="field-label" for="directUrl">링크 입력</label>
+        <div class="direct-line"><input id="directUrl" type="text" placeholder="YouTube 영상 URL" autocomplete="off"><button id="directBtn" type="button">추가</button></div>
+      </div>
+    </section>
+    <section class="step-card panel analysis" aria-labelledby="headingAnalysis">
+      <div class="panel-heading">
+        <div class="panel-heading-text"><span class="step-number">02</span><h2 id="headingAnalysis">댓글 작성</h2></div>
+        <span id="analysisStatus" class="panel-hint" role="status" aria-live="polite">영상 선택 대기</span>
+      </div>
+      <div class="panel-body analysis-body">
+        <label class="field-label">선택 영상</label>
+        <div id="chosenVideo" class="chosen-video empty-choice"><span>영상을 선택해 주세요.</span></div>
+        <div class="analysis-evidence" id="evidencePanel" hidden>
+          <span class="evidence-heading" id="evidenceHeading">영상 속 고민</span>
+          <p id="sourceEvidence"></p>
+        </div>
+        <div id="analysisProgress" class="analysis-progress hidden" role="status" aria-live="polite"><span class="loader"></span><span id="analysisProgressText">영상 근거 확인 중</span></div>
+        <div class="editor-top"><label class="field-label" for="commentInput">댓글</label><span id="draftMarker" class="draft-marker" role="status" aria-live="off" hidden></span></div>
+        <div class="comment-editor"><textarea id="commentInput" rows="5" maxlength="120" placeholder=""></textarea><div class="editor-bottom"><span class="editor-hint" id="evidenceBadge">근거 확인 전</span><span id="charCount" class="char-count">0 <span>/ 40~120자</span></span></div></div>
+        <button id="analyzeBtn" class="btn btn-outline" type="button" disabled><span aria-hidden="true">↻</span> 다른 댓글 생성</button>
+        <p id="modelHint" class="helper-note hidden"></p>
+      </div>
+    </section>
+    <section class="step-card panel publish-panel" aria-labelledby="headingPublish">
+      <div class="panel-heading">
+        <div class="panel-heading-text"><span class="step-number">03</span><h2 id="headingPublish">게시하기</h2></div>
+        <span class="panel-hint" id="executeStatus">대기</span>
+      </div>
+      <div class="panel-body execute-body">
+        <label class="field-label">유튜브 계정</label>
+        <div id="profileList" class="profile-selector">
+          <button type="button" class="profile active" data-profile="유튜브1"><span class="profile-avatar">1</span><span>유튜브1</span></button>
+          <button type="button" class="profile" data-profile="유튜브2"><span class="profile-avatar">2</span><span>유튜브2</span></button>
+          <button type="button" class="profile" data-profile="유튜브3"><span class="profile-avatar">3</span><span>유튜브3</span></button>
+        </div>
+        <div class="execution-box">
+          <div class="execution-head"><span>진행 상태</span><strong id="executeTitle">대기 중</strong></div>
+          <a id="viewPostedComment" class="posted-comment-link" href="#" target="_blank" rel="noopener noreferrer" hidden>댓글 보기 ↗</a>
+        </div>
+        <button id="publishBtn" class="btn btn-primary" type="button" disabled>댓글 게시하기</button>
+
+      </div>
+    </section>
+  </div>
+  <section id="activity" class="activity" role="tabpanel" aria-labelledby="tabActivity" hidden>
+    <div class="activity-heading"><h2 id="activityHeading">완료 기록</h2><button id="refreshActivity" class="secondary-button" type="button">새로고침</button></div>
+    <div class="log-table-wrap"><table class="log-table"><thead><tr><th>결과</th><th>영상</th><th>프로필</th><th>게시한 댓글</th><th>시간</th></tr></thead><tbody id="activityBody"><tr><td colspan="5" class="no-logs">기록 없음</td></tr></tbody></table></div>
+  </section>
+  <div class="status-hidden" aria-hidden="true"><span id="capacityBar"></span><span id="todayLabel"></span><span id="keyDot"></span><span id="agentStatus"></span></div>
+</main>
+<div class="modal-cover hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="settings-modal">
+    <div class="modal-header"><h2 id="settingsTitle">API 설정</h2><button id="settingsClose" class="modal-close" aria-label="닫기" type="button">×</button></div>
+    <p class="modal-desc">API 키는 이 컴퓨터에만 저장됩니다.</p>
+
+    <label class="field-label" for="youtubeKey">YouTube API 키 <small id="youtubeKeyConnected"></small></label><input id="youtubeKey" type="password" placeholder="키 입력" autocomplete="off">
+    <label class="field-label" for="zaiKey">Z.ai API 키 <small id="zaiKeyConnected"></small></label><input id="zaiKey" type="password" placeholder="키 입력" autocomplete="off">
+    <div class="modal-actions"><button id="settingsCancel" class="btn btn-outline" type="button">취소</button><button id="settingsSave" class="btn btn-primary" type="button">저장</button></div>
+  </div>
+</div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</body>
+</html>
