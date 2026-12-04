@@ -14,3 +14,24 @@ outputs/
 .DS_Store
 Thumbs.db
 coverage/
+# Local credentials and deployment metadata (never commit real secrets)
+.env
+.env.*
+.envrc
+!.env.example
+!.env.*.example
+!.env.sample
+!.env.*.sample
+!.env.template
+!.env.*.template
+.vercel/
+.aws/
+.ssh/
+.git-credentials
+.netrc
+.pypirc
+id_rsa
+id_ed25519
+*.key
+*.p12
+*.pfx
